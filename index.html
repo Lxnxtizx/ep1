@@ -1,0 +1,425 @@
+import React, { useState, useEffect } from 'react';
+
+// A map of butterfly types to their colors and descriptions
+const personalityTypes = {
+  fire: {
+    name: "ผีเสื้อเพลิง",
+    description: "คุณเป็นคนที่มีความมุ่งมั่นและเปี่ยมไปด้วยพลังงาน ไม่กลัวความท้าทาย และพร้อมที่จะเผชิญหน้ากับอุปสรรคทุกรูปแบบ คุณมีแรงบันดาลใจจากภายในที่ทำให้คุณก้าวไปข้างหน้าอย่างไม่หยุดยั้ง แต่บางครั้งก็อาจใจร้อนไปบ้าง",
+    strengths: "กล้าหาญ มีพลังงานสูง มุ่งมั่น",
+    weaknesses: "ใจร้อน ขาดความอดทน",
+    advice: "เรียนรู้ที่จะควบคุมอารมณ์และใช้พลังงานอย่างสร้างสรรค์ การหยุดพักและไตร่ตรองจะช่วยให้คุณแข็งแกร่งขึ้นได้",
+    color: { bg: 'from-orange-400 to-red-500', text: 'text-red-600' },
+    image: "https://img2.pic.in.th/pic/9f25001a1c71a1ac0.png"
+  },
+  sea: {
+    name: "ผีเสื้อท้องทะเล",
+    description: "คุณเป็นคนสงบและอ่อนโยนเหมือนท้องทะเลลึก มีความสามารถในการรับฟังผู้อื่นและเข้าใจความรู้สึกที่ซับซ้อน คุณเป็นคนที่มีความสุขุมเยือกเย็น ทำให้คนรอบข้างรู้สึกสบายใจเมื่ออยู่ใกล้ แต่บางครั้งก็อาจเก็บซ่อนความรู้สึกไว้มากเกินไป",
+    strengths: "สงบ อ่อนโยน เข้าอกเข้าใจผู้อื่น",
+    weaknesses: "เก็บความรู้สึก ไม่ค่อยแสดงออก",
+    advice: "เปิดใจแสดงความรู้สึกกับคนที่คุณไว้ใจ การแบ่งปันจะทำให้คุณเบาสบายและใกล้ชิดกับผู้อื่นมากขึ้น",
+    color: { bg: 'from-blue-400 to-cyan-500', text: 'text-blue-600' },
+    image: "https://img5.pic.in.th/file/secure-sv1/8cab40af5c94015f1.png"
+  },
+  sun: {
+    name: "ผีเสื้อแสงตะวัน",
+    description: "คุณเป็นคนสดใส ร่าเริง และเต็มไปด้วยพลังบวก คุณสามารถสร้างแรงบันดาลใจให้กับคนรอบข้างด้วยทัศนคติที่ดีและรอยยิ้มของคุณ คุณชอบการเข้าสังคมและเป็นจุดสนใจ แต่บางครั้งก็อาจมองโลกในแง่ดีเกินไปจนละเลยความเป็นจริง",
+    strengths: "สดใส ร่าเริง สร้างแรงบันดาลใจ",
+    weaknesses: "มองโลกในแง่ดีเกินไป",
+    advice: "อย่าลืมที่จะมองปัญหาจากมุมมองที่หลากหลาย การยอมรับความจริงจะช่วยให้คุณเติบโตได้อย่างแข็งแกร่ง",
+    color: { bg: 'from-yellow-300 to-orange-400', text: 'text-yellow-600' },
+    image: "https://img2.pic.in.th/pic/79b06b6c89c11793d.png"
+  },
+  moon: {
+    name: "ผีเสื้อแสงจันทร์",
+    description: "คุณเป็นคนลึกลับและมีสัญชาตญาณที่แข็งแกร่ง คุณมักจะรับรู้ถึงอารมณ์และความรู้สึกที่ละเอียดอ่อนของคนอื่นได้ดี คุณมีโลกส่วนตัวที่น่าสนใจและชอบการครุ่นคิด แต่บางครั้งก็อาจอ่อนไหวต่อสิ่งรอบข้างมากเกินไป",
+    strengths: "ลึกลับ มีสัญชาตญาณสูง อ่อนไหว",
+    weaknesses: "เก็บตัว อ่อนไหวเกินไป",
+    advice: "ฝึกฝนการแยกแยะอารมณ์ของตนเองออกจากอารมณ์ของผู้อื่น การมีสติจะช่วยให้คุณใช้สัญชาตญาณได้อย่างมีประสิทธิภาพ",
+    color: { bg: 'from-purple-400 to-indigo-600', text: 'text-purple-600' },
+    image: "https://img5.pic.in.th/file/secure-sv1/1939d132f92f13826.png"
+  },
+  forest: {
+    name: "ผีเสื้อแห่งป่า",
+    description: "คุณเป็นคนอบอุ่น รักธรรมชาติ และมีจิตใจเมตตา คุณชอบที่จะดูแลและช่วยเหลือผู้อื่นโดยไม่หวังสิ่งตอบแทน คุณมีความอดทนสูงและมักจะสร้างความรู้สึกปลอดภัยให้กับคนรอบข้าง แต่บางครั้งก็อาจถูกเอาเปรียบได้ง่าย",
+    strengths: "อบอุ่น มีเมตตา อดทน",
+    weaknesses: "ถูกเอาเปรียบง่าย",
+    advice: "เรียนรู้ที่จะตั้งขอบเขตและปฏิเสธในสิ่งที่ไม่ใช่หน้าที่ของคุณ การดูแลตัวเองก็สำคัญไม่แพ้การดูแลผู้อื่น",
+    color: { bg: 'from-green-500 to-lime-600', text: 'text-green-700' },
+    image: "https://img5.pic.in.th/file/secure-sv1/606a763ba9a67dcc8.png"
+  },
+  storm: {
+    name: "ผีเสื้อพายุ",
+    description: "คุณเป็นคนที่มีอารมณ์หลากหลายและเต็มไปด้วยความคิดสร้างสรรค์ คุณสามารถเปลี่ยนอารมณ์ได้อย่างรวดเร็ว ซึ่งเป็นทั้งจุดแข็งและจุดอ่อน คุณไม่ชอบอยู่ในกรอบและมักจะมองหาสิ่งใหม่ๆ เพื่อทำอยู่เสมอ",
+    strengths: "สร้างสรรค์แบบไร้กรอบ มีพลังงานสูง",
+    weaknesses: "อารมณ์แปรปรวน ไม่แน่นอน",
+    advice: "หาสมดุลให้กับอารมณ์ของคุณ การระบายความรู้สึกผ่านงานศิลปะหรือกิจกรรมสร้างสรรค์จะช่วยได้มาก",
+    color: { bg: 'from-gray-400 to-slate-700', text: 'text-gray-500' },
+    image: "https://img2.pic.in.th/pic/2acaa2215c5bcd57d.png"
+  },
+  crystal: {
+    name: "ผีเสื้อคริสตัล",
+    description: "คุณเป็นคนมีเหตุผลและเป็นระเบียบเรียบร้อย คุณชอบการวางแผนและทำทุกอย่างอย่างมีขั้นตอน คุณมีความมุ่งมั่นที่จะไปให้ถึงเป้าหมายที่ตั้งไว้ แต่บางครั้งก็อาจเครียดกับความสมบูรณ์แบบมากเกินไป",
+    strengths: "มีเหตุผล เจ้าระเบียบ มุ่งมั่น",
+    weaknesses: "เครียดง่าย ยึดติดกับกฎเกณฑ์",
+    advice: "ลองปล่อยวางในบางเรื่องและยอมรับความไม่สมบูรณ์แบบของชีวิตบ้าง การยืดหยุ่นจะทำให้คุณมีความสุขมากขึ้น",
+    color: { bg: 'from-sky-300 to-indigo-400', text: 'text-indigo-600' },
+    image: "https://img2.pic.in.th/pic/49cf0be68c4a96dbb.png"
+  },
+  shadow: {
+    name: "ผีเสื้อเงา",
+    description: "คุณเป็นคนเก็บตัวและมีความลึกซึ้ง คุณชอบที่จะใช้เวลาอยู่กับตัวเองเพื่อทบทวนความคิดและอารมณ์ คุณมีความสามารถในการสังเกตและวิเคราะห์สิ่งต่างๆ ได้อย่างแม่นยำ แต่บางครั้งก็อาจแยกตัวออกจากสังคมมากเกินไป",
+    strengths: "เก็บตัว มีความลึกซึ้ง",
+    weaknesses: "ซ่อนอารมณ์ แยกตัวจากสังคม",
+    advice: "เรียนรู้ที่จะเปิดใจและเข้าหาผู้อื่นเมื่อถึงเวลาที่เหมาะสม การแบ่งปันโลกภายในของคุณจะทำให้คุณไม่รู้สึกโดดเดี่ยว",
+    color: { bg: 'from-gray-700 to-black', text: 'text-gray-400' },
+    image: "https://img5.pic.in.th/file/secure-sv1/1010579dd17a117afe.png"
+  },
+  rainbow: {
+    name: "ผีเสื้อสายรุ้ง",
+    description: "คุณเป็นคนปรับตัวเก่งและเข้าสังคมได้ดี คุณสามารถเป็นได้หลายบทบาทตามสถานการณ์ ทำให้คุณเป็นที่ชื่นชอบของคนรอบข้าง คุณมีความยืดหยุ่นสูงและเปิดรับสิ่งใหม่ๆ เสมอ แต่บางครั้งก็อาจสับสนในตัวตนของตัวเอง",
+    strengths: "ปรับตัวเก่ง เข้าสังคม ยืดหยุ่น",
+    weaknesses: "สับสนในตัวตน",
+    advice: "หาเวลาอยู่กับตัวเองเพื่อทำความเข้าใจว่าจริงๆ แล้วคุณต้องการอะไร การค้นหาตัวตนที่แท้จริงจะทำให้คุณมั่นคงมากขึ้น",
+    color: { bg: 'from-fuchsia-400 to-pink-500', text: 'text-fuchsia-600' },
+    image: "https://img2.pic.in.th/pic/53367b02eae6389fb.png"
+  },
+  gold: {
+    name: "ผีเสื้อทองคำ",
+    description: "คุณมีคุณสมบัติของความเป็นผู้นำโดยธรรมชาติ มีความมั่นใจในตนเองสูงและทะเยอทะยาน คุณชอบที่จะเป็นคนตัดสินใจและนำทางผู้อื่นไปสู่เป้าหมาย คุณมีความสามารถในการจัดการและวางแผนที่ดี แต่บางครั้งก็อาจดูเป็นคนเผด็จการ",
+    strengths: "ผู้นำ มั่นใจ ทะเยอทะยาน",
+    weaknesses: "ดูเป็นเผด็จการ",
+    advice: "ลองฟังความคิดเห็นของผู้อื่นให้มากขึ้น การทำงานเป็นทีมและให้เกียรติคนรอบข้างจะทำให้คุณเป็นผู้นำที่สมบูรณ์แบบยิ่งขึ้น",
+    color: { bg: 'from-yellow-500 to-amber-600', text: 'text-amber-600' },
+    image: "https://img5.pic.in.th/file/secure-sv1/383d194a3e1efc0fe.png"
+  }
+};
+const questions = [
+  {
+    q: "เมื่อต้องตัดสินใจเรื่องสำคัญ คุณพึ่งพาอะไรมากที่สุด?",
+    options: [
+      { text: "สัญชาตญาณและความรู้สึกของตัวเอง", scores: { moon: 2, storm: 1, fire: 1 } },
+      { text: "ข้อมูลและเหตุผลที่ผ่านการวิเคราะห์มาแล้ว", scores: { crystal: 2, gold: 1, shadow: 1 } },
+      { text: "คำแนะนำจากคนรอบข้างและประสบการณ์ของผู้อื่น", scores: { rainbow: 2, sea: 1, forest: 1 } },
+      { text: "ความกล้าหาญและความมุ่งมั่นที่จะเดินหน้า", scores: { fire: 2, sun: 1, gold: 1 } },
+    ],
+  },
+  {
+    q: "คุณจะจัดการกับความขัดแย้งอย่างไร?",
+    options: [
+      { text: "เผชิญหน้าและพูดคุยอย่างตรงไปตรงมา", scores: { fire: 2, gold: 1 } },
+      { text: "หลีกเลี่ยงการเผชิญหน้าและปล่อยให้สถานการณ์เย็นลง", scores: { sea: 2, shadow: 1 } },
+      { text: "พยายามหาทางประนีประนอมที่ทุกฝ่ายพอใจ", scores: { rainbow: 2, forest: 1 } },
+      { text: "วิเคราะห์ต้นตอของปัญหาและหาทางแก้ที่สมเหตุสมผล", scores: { crystal: 2, shadow: 1 } },
+    ],
+  },
+  {
+    q: "ช่วงเวลาที่คุณรู้สึกมีความสุขที่สุดคือเมื่อไหร่?",
+    options: [
+      { text: "เมื่อได้เดินทางผจญภัยในที่ที่ไม่เคยไป", scores: { sun: 2, fire: 1 } },
+      { text: "เมื่อได้ใช้เวลาอยู่กับคนที่รักและธรรมชาติ", scores: { forest: 2, sea: 1 } },
+      { text: "เมื่อได้สร้างสรรค์ผลงานใหม่ๆ ที่เป็นตัวของตัวเอง", scores: { storm: 2, moon: 1 } },
+      { text: "เมื่อบรรลุเป้าหมายที่ตั้งไว้และได้รับคำชื่นชม", scores: { gold: 2, crystal: 1 } },
+    ],
+  },
+  {
+    q: "คำว่า 'ความเสี่ยง' มีความหมายต่อคุณอย่างไร?",
+    options: [
+      { text: "โอกาสที่จะได้เรียนรู้และเติบโต", scores: { fire: 2, sun: 1 } },
+      { text: "สิ่งที่ต้องหลีกเลี่ยงเพื่อความปลอดภัย", scores: { sea: 2, forest: 1 } },
+      { text: "สิ่งที่ต้องประเมินและคำนวณอย่างรอบคอบ", scores: { crystal: 2, shadow: 1 } },
+      { text: "ความตื่นเต้นและความท้าทายที่น่าค้นหา", scores: { storm: 2, moon: 1 } },
+    ],
+  },
+  {
+    q: "คุณใช้เวลาว่างอย่างไร?",
+    options: [
+      { text: "เรียนรู้ทักษะใหม่ๆ หรือพัฒนาตัวเอง", scores: { gold: 2, crystal: 1 } },
+      { text: "ทำกิจกรรมเพื่อผ่อนคลายในบรรยากาศเงียบสงบ", scores: { sea: 2, shadow: 1 } },
+      { text: "พบปะสังสรรค์กับเพื่อนและคนรู้จัก", scores: { rainbow: 2, sun: 1 } },
+      { text: "สำรวจสถานที่ใหม่ๆ หรือออกไปใช้ชีวิตนอกบ้าน", scores: { fire: 2, sun: 1 } },
+    ],
+  },
+  {
+    q: "เมื่อได้รับมอบหมายงานที่ซับซ้อน คุณจะเริ่มต้นอย่างไร?",
+    options: [
+      { text: "ลงมือทำทันทีและแก้ไขระหว่างทาง", scores: { fire: 2, storm: 1 } },
+      { text: "ทำความเข้าใจภาพรวมและวางแผนอย่างเป็นขั้นตอน", scores: { crystal: 2, gold: 1 } },
+      { text: "ปรึกษาหารือกับทีมเพื่อหาแนวทางร่วมกัน", scores: { rainbow: 2, forest: 1 } },
+      { text: "ใช้เวลาคิดใคร่ครวญเพื่อหาแนวทางที่แตกต่าง", scores: { moon: 2, shadow: 1 } },
+    ],
+  },
+  {
+    q: "คุณมองเห็นตัวเองในอีก 5 ปีข้างหน้าเป็นแบบไหน?",
+    options: [
+      { text: "เป็นผู้นำที่ประสบความสำเร็จในด้านที่ตัวเองถนัด", scores: { gold: 2, fire: 1 } },
+      { text: "เป็นคนที่ได้ใช้ชีวิตอย่างสงบสุขและมีความหมาย", scores: { sea: 2, forest: 1 } },
+      { text: "เป็นนักเดินทางที่ได้สำรวจโลกกว้างอย่างอิสระ", scores: { sun: 2, storm: 1 } },
+      { text: "เป็นผู้เชี่ยวชาญที่ลึกลงไปในสิ่งที่ตัวเองสนใจ", scores: { shadow: 2, moon: 1 } },
+    ],
+  },
+  {
+    q: "เมื่อมีคนมาขอความช่วยเหลือจากคุณ คุณจะทำอย่างไร?",
+    options: [
+      { text: "ให้คำแนะนำและวิธีแก้ปัญหาที่ชัดเจน", scores: { crystal: 2, gold: 1 } },
+      { text: "รับฟังอย่างตั้งใจและปลอบใจ", scores: { sea: 2, forest: 1 } },
+      { text: "ช่วยแก้ปัญหาด้วยความกระตือรือร้น", scores: { fire: 2, sun: 1 } },
+      { text: "ให้กำลังใจและชี้ให้เห็นมุมมองใหม่ๆ", scores: { rainbow: 2, storm: 1 } },
+    ],
+  },
+  {
+    q: "คำว่า 'ความสร้างสรรค์' มีความหมายต่อคุณอย่างไร?",
+    options: [
+      { text: "การทำลายกรอบเดิมๆ เพื่อสร้างสิ่งใหม่", scores: { storm: 2, fire: 1 } },
+      { text: "การนำสิ่งที่มีอยู่มาผสมผสานให้เกิดประโยชน์", scores: { crystal: 2, rainbow: 1 } },
+      { text: "การแสดงออกถึงความรู้สึกภายใน", scores: { moon: 2, shadow: 1 } },
+      { text: "การทำให้ผู้คนรอบข้างมีความสุข", scores: { sun: 2, forest: 1 } },
+    ],
+  },
+  {
+    q: "ในกลุ่มเพื่อน คุณมีบทบาทแบบไหน?",
+    options: [
+      { text: "คนสร้างเสียงหัวเราะและบรรยากาศที่ดี", scores: { sun: 2, rainbow: 1 } },
+      { text: "คนที่คอยรับฟังและให้คำปรึกษา", scores: { sea: 2, forest: 1 } },
+      { text: "คนที่นำเสนอไอเดียและวางแผนกิจกรรม", scores: { gold: 2, fire: 1 } },
+      { text: "คนที่ชอบสังเกตการณ์และคิดตามเงียบๆ", scores: { shadow: 2, moon: 1 } },
+    ],
+  },
+  {
+    q: "คุณจัดการกับความเครียดอย่างไร?",
+    options: [
+      { text: "ออกไปทำกิจกรรมที่ใช้พลังงาน", scores: { fire: 2, gold: 1 } },
+      { text: "ปลีกวิเวกเพื่ออยู่กับตัวเอง", scores: { shadow: 2, moon: 1 } },
+      { text: "ระบายความรู้สึกกับเพื่อนหรือคนในครอบครัว", scores: { sea: 2, forest: 1 } },
+      { text: "หาวิธีแก้ปัญหาอย่างมีเหตุผล", scores: { crystal: 2, gold: 1 } },
+    ],
+  },
+  {
+    q: "เมื่อเจออุปสรรคที่ไม่คาดคิด คุณจะ...",
+    options: [
+      { text: "คิดว่านี่คือบทเรียนที่จะทำให้คุณแข็งแกร่งขึ้น", scores: { fire: 2, gold: 1 } },
+      { text: "พยายามทำความเข้าใจและยอมรับมัน", scores: { sea: 2, forest: 1 } },
+      { text: "หาทางออกที่สร้างสรรค์และไม่เหมือนใคร", scores: { storm: 2, moon: 1 } },
+      { text: "วิเคราะห์และวางแผนใหม่เพื่อก้าวต่อไป", scores: { crystal: 2, shadow: 1 } },
+    ],
+  },
+  {
+    q: "คุณชอบงานประเภทไหน?",
+    options: [
+      { text: "งานที่ได้พบปะผู้คนและทำงานเป็นทีม", scores: { rainbow: 2, sun: 1 } },
+      { text: "งานที่ต้องใช้ความคิดสร้างสรรค์และจินตนาการ", scores: { storm: 2, moon: 1 } },
+      { text: "งานที่ต้องใช้ความละเอียดรอบคอบและเป็นระบบ", scores: { crystal: 2, shadow: 1 } },
+      { text: "งานที่ต้องใช้ความเป็นผู้นำและการตัดสินใจที่เด็ดขาด", scores: { gold: 2, fire: 1 } },
+    ],
+  },
+  {
+    q: "สิ่งที่สำคัญที่สุดสำหรับคุณในความสัมพันธ์คือ?",
+    options: [
+      { text: "ความเข้าใจและความรู้สึกปลอดภัย", scores: { sea: 2, forest: 1 } },
+      { text: "ความสนุกสนานและการผจญภัยร่วมกัน", scores: { sun: 2, rainbow: 1 } },
+      { text: "การสนับสนุนซึ่งกันและกันเพื่อไปสู่เป้าหมาย", scores: { gold: 2, fire: 1 } },
+      { text: "พื้นที่ส่วนตัวและความเข้าใจในความแตกต่าง", scores: { shadow: 2, moon: 1 } },
+    ],
+  },
+  {
+    q: "คุณจัดการกับการเปลี่ยนแปลงอย่างไร?",
+    options: [
+      { text: "ยอมรับและปรับตัวตามสถานการณ์", scores: { rainbow: 2, sea: 1 } },
+      { text: "วางแผนและเตรียมพร้อมสำหรับทุกสถานการณ์ที่เป็นไปได้", scores: { crystal: 2, gold: 1 } },
+      { text: "มองหาโอกาสใหม่ๆ ที่มาพร้อมกับการเปลี่ยนแปลง", scores: { sun: 2, fire: 1 } },
+      { text: "รู้สึกไม่สบายใจ แต่ก็พยายามทำความเข้าใจมัน", scores: { moon: 2, storm: 1 } },
+    ],
+  },
+  {
+    q: "คุณรู้สึกภูมิใจในตัวเองมากที่สุดเมื่อไหร่?",
+    options: [
+      { text: "เมื่อได้ทำตามความฝันของตัวเองสำเร็จ", scores: { fire: 2, sun: 1 } },
+      { text: "เมื่อได้ช่วยเหลือหรือเป็นที่พึ่งของคนอื่น", scores: { forest: 2, sea: 1 } },
+      { text: "เมื่อได้แสดงความคิดสร้างสรรค์ที่ไม่เหมือนใคร", scores: { storm: 2, rainbow: 1 } },
+      { text: "เมื่อได้พิสูจน์ให้เห็นว่าความพยายามของคุณมีผลลัพธ์ที่จับต้องได้", scores: { crystal: 2, gold: 1 } },
+    ],
+  },
+  {
+    q: "คุณให้ความสำคัญกับอะไรมากกว่ากัน?",
+    options: [
+      { text: "ความสำเร็จในหน้าที่การงาน", scores: { gold: 2, crystal: 1 } },
+      { text: "ความสุขทางจิตใจ", scores: { sea: 2, forest: 1 } },
+      { text: "การได้แสดงออกถึงความเป็นตัวเอง", scores: { storm: 2, moon: 1 } },
+      { text: "ความสัมพันธ์กับคนรอบข้าง", scores: { rainbow: 2, sun: 1 } },
+    ],
+  },
+  {
+    q: "เมื่อคุณได้ยินเพลงที่ไพเราะ คุณจะ...",
+    options: [
+      { text: "คิดถึงความทรงจำที่เกี่ยวข้องกับเพลงนั้น", scores: { moon: 2, sea: 1 } },
+      { text: "ขยับตัวตามจังหวะด้วยความสนุกสนาน", scores: { sun: 2, fire: 1 } },
+      { text: "วิเคราะห์โครงสร้างและท่วงทำนองของเพลง", scores: { crystal: 2, shadow: 1 } },
+      { text: "รู้สึกถึงอารมณ์ที่ลึกซึ้งและหลงใหลในความงาม", scores: { storm: 2, forest: 1 } },
+    ],
+  },
+  {
+    q: "ถ้าคุณสามารถมีพลังพิเศษได้หนึ่งอย่าง คุณจะเลือกอะไร?",
+    options: [
+      { text: "บินได้", scores: { sun: 2, fire: 1 } },
+      { text: "อ่านใจคนได้", scores: { moon: 2, shadow: 1 } },
+      { text: "ควบคุมธรรมชาติได้", scores: { forest: 2, sea: 1 } },
+      { text: "ควบคุมเวลาได้", scores: { gold: 2, crystal: 1 } },
+    ],
+  },
+  {
+    q: "คุณคิดว่าอะไรคือสิ่งที่น่ากลัวที่สุด?",
+    options: [
+      { text: "การถูกทอดทิ้งให้อยู่คนเดียว", scores: { rainbow: 2, sun: 1 } },
+      { text: "การสูญเสียการควบคุมในชีวิต", scores: { crystal: 2, gold: 1 } },
+      { text: "การเผชิญหน้ากับความล้มเหลว", scores: { fire: 2, storm: 1 } },
+      { text: "การไม่เป็นที่เข้าใจของคนอื่น", scores: { shadow: 2, moon: 1 } },
+    ],
+  },
+];
+
+const App = () => {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [scores, setScores] = useState({
+    fire: 0,
+    sea: 0,
+    sun: 0,
+    moon: 0,
+    forest: 0,
+    storm: 0,
+    crystal: 0,
+    shadow: 0,
+    rainbow: 0,
+    gold: 0,
+  });
+  const [showResult, setShowResult] = useState(false);
+  const [resultType, setResultType] = useState(null);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+
+  const handleAnswer = (optionScores) => {
+    setScores((prevScores) => {
+      const newScores = { ...prevScores };
+      for (const type in optionScores) {
+        newScores[type] += optionScores[type];
+      }
+      return newScores;
+    });
+    setSelectedAnswer(null);
+    setTimeout(() => {
+      if (currentQuestionIndex < questions.length - 1) {
+        setCurrentQuestionIndex(currentQuestionIndex + 1);
+      } else {
+        calculateResult();
+      }
+    }, 200);
+  };
+
+  const calculateResult = () => {
+    let maxScore = -1;
+    let result = '';
+    for (const type in scores) {
+      if (scores[type] > maxScore) {
+        maxScore = scores[type];
+        result = type;
+      }
+    }
+    setResultType(result);
+    setShowResult(true);
+  };
+
+  // เนื่องจากเราจะใช้รูปภาพแทน SVG จึงไม่จำเป็นต้องใช้ฟังก์ชันนี้อีกต่อไป
+  // const getButterflySVG = (type) => { ... };
+
+  const shareText = resultType ? `ฉันคือ ${personalityTypes[resultType].name}! มาค้นหาผีเสื้อในตัวคุณกันเถอะ! #${personalityTypes[resultType].name}` : '';
+
+  if (showResult && resultType) {
+    const { name, description, strengths, weaknesses, advice, color, image } = personalityTypes[resultType];
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(window.location.href)}`;
+    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodeURIComponent(shareText)}`;
+    const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(shareText)}`;
+    return (
+      <div className={`flex items-center justify-center min-h-screen p-4 bg-gradient-to-br ${color.bg} transition-all duration-1000`}>
+        <div className="bg-white/20 backdrop-blur-md rounded-3xl p-6 md:p-10 shadow-2xl max-w-4xl w-full text-center text-white space-y-6">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight drop-shadow-lg animate-fade-in-down">{name}</h1>
+          <div className="w-48 h-48 mx-auto my-4 md:w-64 md:h-64 animate-fade-in-up">
+            <img src={image} alt={name} className="w-full h-full object-contain" />
+          </div>
+
+          <div className="space-y-4 text-left">
+            <div className="bg-white/30 p-4 rounded-xl shadow-inner animate-fade-in-up delay-100">
+              <h2 className="font-semibold text-lg md:text-xl mb-2">ลักษณะนิสัยและอารมณ์</h2>
+              <p className="text-sm md:text-base">{description}</p>
+            </div>
+            <div className="bg-white/30 p-4 rounded-xl shadow-inner animate-fade-in-up delay-200">
+              <h2 className="font-semibold text-lg md:text-xl mb-2">จุดแข็งและจุดอ่อน</h2>
+              <p className="text-sm md:text-base">
+                <span className="font-bold text-green-200">จุดแข็ง:</span> {strengths}<br />
+                <span className="font-bold text-red-200">จุดอ่อน:</span> {weaknesses}
+              </p>
+            </div>
+            <div className="bg-white/30 p-4 rounded-xl shadow-inner animate-fade-in-up delay-300">
+              <h2 className="font-semibold text-lg md:text-xl mb-2">คำแนะนำการใช้ชีวิต</h2>
+              <p className="text-sm md:text-base">{advice}</p>
+            </div>
+          </div>
+
+          <div className="flex justify-center gap-4 mt-8 animate-fade-in-up delay-400">
+            <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-blue-600/70 hover:bg-blue-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.873V15h-2.969v-3h2.969V9.5c0-3.007 1.792-4.669 4.533-4.669 1.391 0 2.224.104 2.523.15v2.775h-1.625c-1.554 0-1.85.736-1.85 1.81v2.129H18l-.5 3h-2.969v6.873C18.343 21.128 22 16.991 22 12z"/></svg>
+            </a>
+            <a href={twitterUrl} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-slate-900/70 hover:bg-slate-900 transition-all shadow-lg hover:shadow-xl transform hover:scale-105">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.261 8.502 11.239H16.13l-5.21-6.865L4.93 21.75H1.622l7.14-8.257L1.22 2.25h7.525L12 10.297l5.244-8.047zM17.476 20h2.381L9.626 4.25H7.22L17.476 20z"/></svg>
+            </a>
+            <a href={lineUrl} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-green-500/70 hover:bg-green-500 transition-all shadow-lg hover:shadow-xl transform hover:scale-105">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm3.707 13.293a.999.999 0 01-1.414 0L12 13.414l-2.293 2.293a.999.999 0 11-1.414-1.414L10.586 12l-2.293-2.293a.999.999 0 111.414-1.414L12 10.586l2.293-2.293a.999.999 0 011.414 1.414L13.414 12l2.293 2.293a.999.999 0 010 1.414z"/></svg>
+            </a>
+          </div>
+
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-8 px-6 py-3 bg-white text-gray-800 font-bold rounded-full shadow-lg hover:bg-gray-100 transition-transform transform hover:scale-105"
+          >
+            ทำแบบทดสอบอีกครั้ง
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const currentQuestion = questions[currentQuestionIndex];
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-pink-200 to-purple-300 p-4 md:p-8 font-inter">
+      <div className="bg-white/70 backdrop-blur-md rounded-3xl p-6 md:p-10 shadow-2xl max-w-2xl w-full text-center space-y-8">
+        <div className="animate-fade-in-down">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-gray-800 tracking-tight mb-2">แบบทดสอบ</h1>
+          <p className="text-base md:text-lg text-gray-600">คุณคือผีเสื้อประเภทใด</p>
+        </div>
+
+        <div className="animate-fade-in-up">
+          <p className="text-sm md:text-lg text-gray-700 font-medium mb-4">
+            คำถามที่ {currentQuestionIndex + 1} / {questions.length}
+          </p>
+          <div className="bg-white p-6 rounded-2xl shadow-xl border-t-4 border-purple-400/50">
+            <p className="text-xl md:text-2xl font-semibold text-gray-900 leading-relaxed">
+              {currentQuestion.q}
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-4 animate-fade-in-up delay-100">
+          {currentQuestion.options.map((option, index) => (
+            <button
+              key={index}
+              onClick={() => handleAnswer(option.scores)}
+              className="w-full text-left p-4 rounded-xl font-medium text-gray-700 bg-purple-100 border border-purple-300/50 transition-all duration-300 transform hover:scale-[1.02] hover:bg-purple-200 hover:shadow-md"
+            >
+              <span className="font-bold mr-2 text-purple-600">{['ก.', 'ข.', 'ค.', 'ง.'][index]}</span>
+              {option.text}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
